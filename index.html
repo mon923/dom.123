@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Learn - Free Education Platform</title>
+    <!-- Load Tailwind CSS for fast, responsive, mobile-first design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles to enhance the minimalist design and ensure fast rendering */
+        :root {
+            --primary-color: #3b82f6; /* Blue 500 */
+            --secondary-color: #10b981; /* Emerald 500 */
+            --bg-light: #f9fafb;
+            --text-dark: #1f2937;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+        .header-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        /* Custom scrollbar for better visibility on different screens (minimal CSS) */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; /* Slate 300 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; /* Slate 400 */
+        }
+        /* Style for the "Read More" modal overlay for focused content viewing */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(2px);
+        }
+        /* Low-res icon style (using simple block for speed) */
+        .category-icon {
+            display: inline-block;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            vertical-align: middle;
+        }
+        .category-Languages { background-color: #ef4444; } /* Red */
+        .category-Math { background-color: #3b82f6; } /* Blue */
+        .category-Science { background-color: #10b981; } /* Emerald */
+        .category-Skills { background-color: #f59e0b; } /* Amber */
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header and Navigation (Fixed and Minimal for fast loading) -->
+    <header class="header-shadow bg-white sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-800">Global <span class="text-secondary-color">Learn</span></h1>
+            <nav>
+                <!-- Navigation is simplified to keep HTML load light -->
+                <button class="text-sm font-medium text-gray-600 hover:text-primary-color transition duration-150 ease-in-out hidden sm:inline-block">
+                    About
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Search and Filter Section -->
+        <section class="mb-8 p-4 bg-white rounded-xl shadow-lg border border-gray-100">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Find Your Course</h2>
+
+            <!-- Search Input -->
+            <div class="relative mb-4">
+                <input type="text" id="search-input" oninput="filterCourses()" placeholder="Search by course title or keyword..."
+                       class="w-full py-3 pl-10 pr-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-color focus:border-primary-color transition duration-150">
+                <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+
+            <!-- Category Filter Buttons -->
+            <div id="category-filters" class="flex flex-wrap gap-2">
+                <button onclick="setFilter('All')" data-category="All" class="filter-btn text-sm px-4 py-2 rounded-full font-medium transition duration-150 bg-primary-color text-white hover:bg-blue-600 shadow-md">
+                    All Categories
+                </button>
+                <button onclick="setFilter('Languages')" data-category="Languages" class="filter-btn text-sm px-4 py-2 rounded-full font-medium transition duration-150 bg-gray-100 text-gray-700 hover:bg-gray-200">
+                    <span class="category-icon category-Languages"></span> Languages
+                </button>
+                <button onclick="setFilter('Math')" data-category="Math" class="filter-btn text-sm px-4 py-2 rounded-full font-medium transition duration-150 bg-gray-100 text-gray-700 hover:bg-gray-200">
+                    <span class="category-icon category-Math"></span> Math
+                </button>
+                <button onclick="setFilter('Science')" data-category="Science" class="filter-btn text-sm px-4 py-2 rounded-full font-medium transition duration-150 bg-gray-100 text-gray-700 hover:bg-gray-200">
+                    <span class="category-icon category-Science"></span> Science
+                </button>
+                <button onclick="setFilter('Skills')" data-category="Skills" class="filter-btn text-sm px-4 py-2 rounded-full font-medium transition duration-150 bg-gray-100 text-gray-700 hover:bg-gray-200">
+                    <span class="category-icon category-Skills"></span> Job Skills
+                </button>
+            </div>
+        </section>
+
+        <!-- Course Listings Section -->
+        <section class="pb-8">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">Available Courses</h2>
+            <div id="course-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Course cards will be injected here by JavaScript -->
+                <p id="no-results" class="col-span-full text-center text-gray-500 hidden py-10">No courses found matching your criteria. Try a different search!</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Course Content Modal (Hidden by default) -->
+    <div id="course-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-300 opacity-0 pointer-events-none" onclick="closeModal(event)">
+        <div id="modal-content-container" class="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto transform scale-95 transition-all duration-300" onclick="event.stopPropagation()">
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 id="modal-title" class="text-3xl font-bold text-gray-800"></h3>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-gray-900 transition duration-150 p-2 rounded-full hover:bg-gray-100">
+                        <!-- Close Icon (X) -->
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-4 text-sm text-gray-600 mb-4">
+                    <p id="modal-category" class="px-3 py-1 rounded-full bg-gray-100 font-medium"></p>
+                    <p id="modal-duration"></p>
+                </div>
+                <!-- Simulated Low-Bandwidth Content Loading -->
+                <div id="modal-course-content" class="text-gray-700 space-y-4">
+                    <!-- Placeholder for content while simulating load -->
+                    <div class="loading-spinner text-center py-10">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-color mx-auto mb-3"></div>
+                        <p>Loading low-bandwidth content...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer (Minimal and simple) -->
+    <footer class="bg-gray-800 text-white mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-sm">
+            &copy; <span id="current-year"></span> Global Learn. Free Education for All.
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA LAYER (Mock Courses) ---
+        // This data is intentionally kept small and bundled with the HTML for rapid initial load.
+        // In a real app, this would be the only JSON payload fetched.
+        const allCourses = [
+            { id: 1, title: "Foundational English Grammar", category: "Languages", duration: "10 Hours", description: "Master the essential building blocks of English sentences, tenses, and usage. Perfect for beginners.", content: "Lesson 1: Parts of Speech. Lesson 2: Simple Tenses. Lesson 3: Subject-Verb Agreement. Exercise: Daily writing prompts." },
+            { id: 2, title: "Algebra I Fundamentals", category: "Math", duration: "15 Hours", description: "A complete introduction to linear equations, inequalities, and functions. Crucial for advanced studies.", content: "Module 1: Linear Equations. Module 2: Graphing. Module 3: Polynomials. Final Project: Budget calculator." },
+            { id: 3, title: "Introduction to Biology", category: "Science", duration: "20 Hours", description: "Explore cells, genetics, and ecosystems. Understanding life on Earth and fundamental biological principles.", content: "Unit 1: The Cell. Unit 2: DNA and Inheritance. Unit 3: Ecology and Biodiversity. Assessment: Ecosystem analysis report." },
+            { id: 4, title: "Digital Literacy & Email Management", category: "Skills", duration: "5 Hours", description: "Learn to use essential computer software, navigate the web safely, and manage professional email efficiently.", content: "Topic 1: Web Browser Security. Topic 2: Creating a Professional Email. Topic 3: File Management. Quiz: Identifying phishing emails." },
+            { id: 5, title: "Spanish Conversation Basics", category: "Languages", duration: "12 Hours", description: "Focus on practical, everyday conversational Spanish for travel and basic communication.", content: "Phrasebook: Greetings and goodbyes. Grammar: Present tense verbs. Practice: Role-playing common scenarios." },
+            { id: 6, title: "Geometry and Spatial Reasoning", category: "Math", duration: "18 Hours", description: "Understanding shapes, measurements, and mathematical proofs in two and three dimensions.", content: "Section 1: Triangles and Theorems. Section 2: Circles. Section 3: Solid Geometry. Final Exam: Spatial puzzle challenge." },
+            { id: 7, title: "Applied Physics: Mechanics", category: "Science", duration: "25 Hours", description: "Study the movement of objects, forces, energy, and motion using real-world examples.", content: "Chapter 1: Kinematics. Chapter 2: Newton's Laws. Chapter 3: Work and Energy. Lab: Simple machine design." },
+            { id: 8, title: "Remote Work and Collaboration Tools", category: "Skills", duration: "8 Hours", description: "Master virtual meeting etiquette, shared document management, and asynchronous communication best practices.", content: "Unit 1: Setting up a Home Office. Unit 2: Using Cloud Documents. Unit 3: Project Management Basics. Certification: Mock team project." }
+        ];
+
+        let currentFilter = 'All';
+        const courseListEl = document.getElementById('course-list');
+        const modalEl = document.getElementById('course-modal');
+        const searchInput = document.getElementById('search-input');
+        const noResultsEl = document.getElementById('no-results');
+
+        // --- CORE RENDERING LOGIC ---
+
+        /**
+         * Generates the HTML string for a single course card.
+         * @param {object} course - The course data object.
+         * @returns {string} HTML markup for the course card.
+         */
+        function createCourseCard(course) {
+            // Use descriptive classes for styling based on category
+            const categoryClass = `category-${course.category}`;
+            const colorClass = course.category === 'Languages' ? 'bg-red-500' :
+                               course.category === 'Math' ? 'bg-blue-500' :
+                               course.category === 'Science' ? 'bg-emerald-500' :
+                               'bg-amber-500'; // Skills
+
+            return `
+                <div onclick="openModal(${course.id})"
+                     class="course-card bg-white rounded-xl shadow-lg hover:shadow-xl transition duration-300 overflow-hidden cursor-pointer border-t-4 border-gray-100 hover:border-t-4 hover:border-primary-color transform hover:-translate-y-1">
+                    <!-- Category Header Bar (Minimal Visual Asset) -->
+                    <div class="${colorClass} h-12 flex items-center px-4">
+                        <span class="text-white text-sm font-semibold">${course.category}</span>
+                    </div>
+
+                    <div class="p-5">
+                        <h4 class="text-xl font-bold mb-2 text-gray-800">${course.title}</h4>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-3">${course.description}</p>
+                        <div class="flex justify-between items-center text-xs font-medium text-gray-500">
+                            <span class="flex items-center">
+                                <!-- Clock icon (Inline SVG for speed) -->
+                                <svg class="w-4 h-4 mr-1 text-primary-color" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                ${course.duration}
+                            </span>
+                            <span class="text-primary-color font-semibold">View Course →</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the course list based on the current filter and search query.
+         */
+        function renderCourses(courses) {
+            courseListEl.innerHTML = '';
+            noResultsEl.classList.add('hidden');
+
+            if (courses.length === 0) {
+                noResultsEl.classList.remove('hidden');
+                return;
+            }
+
+            courses.forEach(course => {
+                const cardHtml = createCourseCard(course);
+                courseListEl.innerHTML += cardHtml;
+            });
+        }
+
+        // --- FILTERING AND SEARCH ---
+
+        /**
+         * Sets the active category filter and triggers a re-render.
+         * @param {string} category - The category to filter by ('All', 'Languages', etc.).
+         */
+        function setFilter(category) {
+            currentFilter = category;
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(btn => {
+                const isActive = btn.getAttribute('data-category') === category;
+                if (isActive) {
+                    btn.className = 'filter-btn text-sm px-4 py-2 rounded-full font-medium transition duration-150 bg-primary-color text-white hover:bg-blue-600 shadow-md';
+                } else {
+                    btn.className = 'filter-btn text-sm px-4 py-2 rounded-full font-medium transition duration-150 bg-gray-100 text-gray-700 hover:bg-gray-200';
+                }
+            });
+            // Also reset search input when category changes for clarity
+            searchInput.value = '';
+            filterCourses();
+        }
+
+        /**
+         * Filters courses based on the current category filter and search input.
+         */
+        function filterCourses() {
+            const query = searchInput.value.toLowerCase().trim();
+
+            const filtered = allCourses.filter(course => {
+                // 1. Category Filter Check
+                const categoryMatch = currentFilter === 'All' || course.category === currentFilter;
+
+                // 2. Search Query Check
+                const searchMatch = query === '' ||
+                                    course.title.toLowerCase().includes(query) ||
+                                    course.description.toLowerCase().includes(query) ||
+                                    course.content.toLowerCase().includes(query);
+
+                return categoryMatch && searchMatch;
+            });
+
+            renderCourses(filtered);
+        }
+
+        // --- MODAL AND CONTENT LOADING (Simulating Low Bandwidth) ---
+
+        /**
+         * Opens the modal and simulates loading detailed course content.
+         * This simulates fetching only the necessary detailed content after the user commits to a course.
+         * @param {number} courseId - The ID of the course to display.
+         */
+        function openModal(courseId) {
+            const course = allCourses.find(c => c.id === courseId);
+            if (!course) return;
+
+            const modalTitleEl = document.getElementById('modal-title');
+            const modalCategoryEl = document.getElementById('modal-category');
+            const modalDurationEl = document.getElementById('modal-duration');
+            const modalContentEl = document.getElementById('modal-course-content');
+            const modalContentContainer = document.getElementById('modal-content-container');
+
+            // 1. Populate initial, fast-loading details
+            modalTitleEl.textContent = course.title;
+            modalCategoryEl.textContent = course.category;
+            modalCategoryEl.className = `px-3 py-1 rounded-full bg-gray-100 font-medium text-xs ${course.category === 'Languages' ? 'text-red-600' : course.category === 'Math' ? 'text-blue-600' : course.category === 'Science' ? 'text-emerald-600' : 'text-amber-600'}`;
+            modalDurationEl.textContent = `Duration: ${course.duration}`;
+
+            // 2. Display loading placeholder immediately
+            modalContentEl.innerHTML = `
+                <div class="loading-spinner text-center py-10">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-color mx-auto mb-3"></div>
+                    <p class="text-sm text-gray-500">Retrieving content... (Optimized for slow network)</p>
+                </div>
+            `;
+
+            // 3. Show the modal
+            modalEl.classList.remove('opacity-0', 'pointer-events-none');
+            modalContentContainer.classList.remove('scale-95');
+
+            // 4. Simulate a network delay (e.g., 500ms) before rendering the full content
+            // This is where a real network fetch would happen in production.
+            setTimeout(() => {
+                // Replace loading indicator with actual (pre-fetched) content
+                modalContentEl.innerHTML = `
+                    <p class="font-semibold text-lg mb-4">${course.description}</p>
+                    <div class="space-y-3">
+                        ${course.content.split('. ').map(item => `<p class="flex items-start"><svg class="w-5 h-5 mr-2 mt-1 flex-shrink-0 text-secondary-color" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> <span>${item.trim()}</span></p>`).join('')}
+                    </div>
+                    <a href="#" class="mt-6 inline-block bg-secondary-color text-white px-6 py-3 rounded-lg font-semibold hover:bg-emerald-600 transition duration-150">Start Course Now</a>
+                `;
+            }, 500); // 0.5 second simulated load time
+        }
+
+        /**
+         * Closes the course modal.
+         * @param {Event} event - The click event object (optional).
+         */
+        function closeModal(event) {
+            // Only close if click is on the overlay or the close button
+            if (event && event.target.id !== 'course-modal' && event.target.closest('#modal-content-container')) {
+                return;
+            }
+
+            const modalContentContainer = document.getElementById('modal-content-container');
+            // Animate close
+            modalContentContainer.classList.add('scale-95');
+            modalEl.classList.add('opacity-0');
+
+            // Wait for transition before fully hiding
+            setTimeout(() => {
+                modalEl.classList.add('pointer-events-none');
+            }, 300);
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            // Set initial content and filters
+            renderCourses(allCourses);
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+
+            // Setup keyboard navigation for accessibility (ESC to close modal)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modalEl.classList.contains('pointer-events-none')) {
+                    closeModal();
+                }
+            });
+        };
+    </script>
+</body>
+</htm
